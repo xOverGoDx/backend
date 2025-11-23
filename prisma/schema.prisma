@@ -1,0 +1,136 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  displayName   String?
+  photoURL      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  voiceRecords  VoiceRecord[]
+  imageRecords  ImageRecord[]
+  realtimeRecords RealtimeRecord[]
+  navQueries    NavQuery[]
+
+  @@map("users")
+}
+
+// Voice command records
+model VoiceRecord {
+  id        Int      @id @default(autoincrement())
+  time      DateTime @default(now()) @db.Timestamptz(6)
+  prompt    String   @db.Text
+  response  String   @db.Text
+  userId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([time])
+  @@index([userId])
+  @@map("voice_records")
+}
+
+// Image analysis records
+model ImageRecord {
+  id        Int      @id @default(autoincrement())
+  time      DateTime @default(now()) @db.Timestamptz(6)
+  prompt    String   @db.Text
+  response  String   @db.Text
+  userId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([time])
+  @@index([userId])
+  @@map("image_records")
+}
+
+// Realtime safety records
+model RealtimeRecord {
+  id        Int      @id @default(autoincrement())
+  time      DateTime @default(now()) @db.Timestamptz(6)
+  response  String   @db.Text
+  userId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([time])
+  @@index([userId])
+  @@map("realtime_records")
+}
+
+// Navigation query records
+model NavQuery {
+  id         Int      @id @default(autoincrement())
+  query      String   @db.Text
+  response   String   @db.Text
+  time       DateTime @default(now()) @db.Timestamptz(6)
+  userId     String?
+  confidence Float?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([time])
+  @@index([userId])
+  @@map("nav_queries")
+}
+
+// SOS Emergency records
+model SosRecord {
+  id            Int       @id @default(autoincrement())
+  userId        String?
+  latitude      Float?
+  longitude     Float?
+  address       String?   @db.Text
+  contactNumber String?
+  message       String?   @db.Text
+  sentAt        DateTime  @default(now()) @db.Timestamptz(6)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([sentAt])
+  @@map("sos_records")
+}
+
+// Settings/Preferences
+model UserSettings {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  emergencyContact  String?
+  language          String   @default("th")
+  voiceSpeed        Float    @default(1.0)
+  hapticEnabled     Boolean  @default(true)
+  soundEnabled      Boolean  @default(true)
+  autoSaveRecords   Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("user_settings")
+}
+
